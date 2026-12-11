@@ -11,7 +11,7 @@ CAMPOS = {"cotacaoCompra", "cotacaoVenda", "dataHoraCotacao", "tipoBoletim"}
 
 
 def parametros(dbutils):
-    dbutils.widgets.text("catalogo", "poise_ptax")
+    dbutils.widgets.text("catalogo", "lakehouse_ptax")
     dbutils.widgets.text("ano", "2025")
     catalogo = dbutils.widgets.get("catalogo")
     ano = dbutils.widgets.get("ano")

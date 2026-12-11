@@ -1,15 +1,15 @@
 bundle:
-  name: poise-lakehouse-ptax
+  name: lakehouse-ptax
 
 variables:
   catalogo:
     description: Catálogo Unity Catalog do projeto
-    default: poise_ptax
+    default: lakehouse_ptax
 
 resources:
   jobs:
     pipeline_ptax:
-      name: poise-pipeline-ptax
+      name: pipeline-ptax
       max_concurrent_runs: 1
       parameters:
         - name: catalogo

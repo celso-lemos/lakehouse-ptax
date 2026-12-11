@@ -14,7 +14,7 @@ A [API PTAX do Banco Central do Brasil](https://dadosabertos.bcb.gov.br/dataset/
 
 | Etapa | Unidade de dados e decisão |
 | --- | --- |
-| Estrutura | Catálogo próprio `poise_ptax`, schemas `bronze`, `silver` e `gold` e volume gerenciado `bronze.landing`. |
+| Estrutura | Catálogo próprio `lakehouse_ptax`, schemas `bronze`, `silver` e `gold` e volume gerenciado `bronze.landing`. |
 | Landing | Um corpo JSON original por moeda e ano em `ptax/ano=AAAA/moeda=XXX/boletins.json`. A extração relê o arquivo e compara bytes e contagem com a resposta antes de seguir. |
 | Bronze | Um registro por boletim retornado. O mesmo notebook recebe os widgets `ano` e `moeda` e deriva o arquivo e a tabela `ptax_usd_raw` ou `ptax_eur_raw`. A escrita Delta sobrescreve somente o ano escolhido na tabela da moeda, evitando duplicação em reexecuções e incorporando revisões do arquivo histórico. |
 | Silver | Uma linha por moeda e data em `silver.cotacoes_diarias`. A tabela tem colunas tipadas e documentadas. Mantemos somente o boletim `Fechamento`. A chave é `(moeda, data_cotacao)`. O endpoint fornece o horário da publicação e não traz um campo separado de última atualização. Usamos esse horário como versão local em `TIMESTAMP_NTZ`. Se houver dois fechamentos no dia, fica o de horário mais recente. |
@@ -60,10 +60,10 @@ O padrão do Job é `ano=2025` e `origem=api`. Se a computação serverless do w
 Pelo terminal do VS Code, com a [CLI do Databricks](https://docs.databricks.com/aws/en/dev-tools/cli/install) instalada, os comandos equivalentes são:
 
 ```bash
-databricks auth login --host "https://ENDERECO-DO-SEU-WORKSPACE" --profile poise
-databricks bundle validate -t dev -p poise
-databricks bundle deploy -t dev -p poise
-databricks bundle run -t dev -p poise pipeline_ptax
+databricks auth login --host "https://ENDERECO-DO-SEU-WORKSPACE" --profile ptax
+databricks bundle validate -t dev -p ptax
+databricks bundle deploy -t dev -p ptax
+databricks bundle run -t dev -p ptax pipeline_ptax
 ```
 
 O [formulário de entrega](https://github.com/ckoliveiraa/lakehouse-sismico/issues/new?template=projeto-final.yml) pede o repositório público, a fonte e a pergunta, as contagens e regras de qualidade, o segundo MERGE com zero mudanças e o print do Job. Use os resultados da execução do seu workspace.
