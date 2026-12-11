@@ -17,7 +17,7 @@ A [API PTAX do Banco Central do Brasil](https://dadosabertos.bcb.gov.br/dataset/
 | Estrutura | Catálogo próprio `poise_ptax`, schemas `bronze`, `silver` e `gold` e volume gerenciado `bronze.landing`. |
 | Landing | Um corpo JSON original por moeda e ano em `ptax/ano=AAAA/moeda=XXX/boletins.json`. A extração relê o arquivo e compara bytes e contagem com a resposta antes de seguir. |
 | Bronze | Um registro por boletim retornado. O mesmo notebook recebe os widgets `ano` e `moeda` e deriva o arquivo e a tabela `ptax_usd_raw` ou `ptax_eur_raw`. A escrita Delta sobrescreve somente o ano escolhido na tabela da moeda, evitando duplicação em reexecuções e incorporando revisões do arquivo histórico. |
-| Silver | Uma linha por moeda e data em `silver.cotacoes_diarias`. A tabela tem colunas tipadas e documentadas. Mantemos somente o boletim `Fechamento`. A chave é `(moeda, data_cotacao)`. A fonte disponibiliza o horário da publicação, que usamos como versão local em `TIMESTAMP_NTZ`. Se houver dois fechamentos no dia, fica o de horário mais recente. |
+| Silver | Uma linha por moeda e data em `silver.cotacoes_diarias`. A tabela tem colunas tipadas e documentadas. Mantemos somente o boletim `Fechamento`. A chave é `(moeda, data_cotacao)`. O endpoint fornece o horário da publicação e não traz um campo separado de última atualização. Usamos esse horário como versão local em `TIMESTAMP_NTZ`. Se houver dois fechamentos no dia, fica o de horário mais recente. |
 | Gold mensal | `gold.cambio_mensal` responde qual foi a cotação média, mínima e máxima de venda por mês e moeda e informa quantos dias entraram no cálculo. |
 | Gold de orçamento | `gold.cenarios_orcamento` responde quanto custariam 10.000 unidades aos extremos mensais. A diferença entre o maior e o menor custo mostra a variação em reais. |
 
@@ -44,6 +44,10 @@ A extração compara API e Landing. A Bronze compara Landing e Bronze. A Silver 
 | EUR | 1.254 | 253 | 1 | 252 |
 
 Abril foi o mês com maior diferença entre os custos nos dados de referência. A compra em dólares variou de **R$ 56.067,00** a **R$ 60.605,00**, diferença de **R$ 4.538,00**. Em euros, variou de **R$ 61.615,00** a **R$ 66.941,00**, diferença de **R$ 5.326,00**.
+
+### Validação local
+
+O pipeline foi conferido em Spark e Delta com as respostas originais acima. As duas moedas tiveram zero violações nas regras, o primeiro MERGE inseriu 504 linhas e o segundo alterou zero. A soma de dias em cada Gold bateu com a Silver: 252 para USD e 252 para EUR. As conferências do Databricks devem ser coletadas na execução do Job.
 
 ## Como executar
 
