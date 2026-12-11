@@ -1,0 +1,68 @@
+bundle:
+  name: poise-lakehouse-ptax
+
+variables:
+  catalogo:
+    description: Catálogo Unity Catalog do projeto
+    default: poise_ptax
+
+resources:
+  jobs:
+    pipeline_ptax:
+      name: poise-pipeline-ptax
+      max_concurrent_runs: 1
+      parameters:
+        - name: catalogo
+          default: ${var.catalogo}
+        - name: ano
+          default: "2025"
+        - name: origem
+          default: api
+      tasks:
+        - task_key: estrutura
+          notebook_task:
+            notebook_path: ./notebooks/00_estrutura.py
+        - task_key: extracao_usd
+          depends_on:
+            - task_key: estrutura
+          notebook_task:
+            notebook_path: ./notebooks/01_extracao.py
+            base_parameters:
+              moeda: USD
+        - task_key: bronze_usd
+          depends_on:
+            - task_key: extracao_usd
+          notebook_task:
+            notebook_path: ./notebooks/02_bronze.py
+            base_parameters:
+              moeda: USD
+        - task_key: extracao_eur
+          depends_on:
+            - task_key: bronze_usd
+          notebook_task:
+            notebook_path: ./notebooks/01_extracao.py
+            base_parameters:
+              moeda: EUR
+        - task_key: bronze_eur
+          depends_on:
+            - task_key: extracao_eur
+          notebook_task:
+            notebook_path: ./notebooks/02_bronze.py
+            base_parameters:
+              moeda: EUR
+        - task_key: silver
+          depends_on:
+            - task_key: bronze_usd
+            - task_key: bronze_eur
+          notebook_task:
+            notebook_path: ./notebooks/03_silver.py
+        - task_key: gold
+          depends_on:
+            - task_key: silver
+          notebook_task:
+            notebook_path: ./notebooks/04_gold.py
+
+targets:
+  dev:
+    mode: development
+    default: true
