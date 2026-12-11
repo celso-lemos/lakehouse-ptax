@@ -1,0 +1,16 @@
+{
+  "2025-USD": {
+    "arquivo": "2025-USD.json",
+    "http_status": 200,
+    "boletins": 1254,
+    "consultado_em_utc": "2026-12-10T23:18:41.456600+00:00",
+    "sha256": "652f42f16154f52d8fe3a8a0b6c5318f7d2e529bbc4ae9d0755dd84300084165"
+  },
+  "2025-EUR": {
+    "arquivo": "2025-EUR.json",
+    "http_status": 200,
+    "boletins": 1254,
+    "consultado_em_utc": "2026-12-10T23:18:43.341571+00:00",
+    "sha256": "09246e6cfadecf13c082f95c2b42b29ca3021a10c8291ff57671086bca3883fe"
+  }
+}
